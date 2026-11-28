@@ -48,8 +48,8 @@ footer{background:linear-gradient(120deg,var(--gd),var(--g));border-top:3px soli
 <footer><b>Latihan Terancang, Kompetensi Berkembang</b><br>Institut Biosains, Universiti Putra Malaysia</footer>
 <script>
 const SCRIPT_ID = "AKfycbyZwd581xnOCcen34LjVTYookZaF-dvwQofFd3H3odySH0aY4ir59cF-P6vRPs_02of";
-const API_URL = "https://google.com" + SCRIPT_ID + "/exec";
-const GAS_UPM_URL = "https://google.com" + SCRIPT_ID + "/exec";
+const API_URL = "https://script.google.com/macros/s/" + SCRIPT_ID + "/exec";
+const GAS_UPM_URL = API_URL;
 const Q = new URLSearchParams(location.search);
 const TOKEN_H = Q.get('h');
 const JENIS_H = (Q.get('j') || 'hadir').toUpperCase() === 'DAFTAR' ? 'DAFTAR' : 'HADIR';
