@@ -37,7 +37,8 @@ button:disabled{opacity:.5}
 .sk{display:flex;gap:6px}.sk label{flex:1;text-align:center;border:1px solid var(--b);border-radius:8px;padding:8px 0;cursor:pointer;background:#fff;margin:0}
 .sk input{display:none}.sk input:checked+span{background:var(--g);color:#fff}.sk span{display:block;border-radius:6px;padding:6px 0}
 .lb{display:flex;justify-content:space-between;font-size:12px;color:var(--m);margin-top:3px}
-.op label{display:block;padding:5px 0;color:#1d2523;font-size:14.5px;margin:0}
+.op label{display:block;padding:5px 0;color:#1d2523;font-size:14.5px;margin:0;cursor:pointer}
+.op input{margin-right:8px}
 footer{background:linear-gradient(120deg,var(--gd),var(--g));border-top:3px solid var(--gold);color:#fff;padding:18px 16px;font-size:12.5px;margin-top:24px;text-align:center}
 </style>
 </head>
@@ -47,6 +48,7 @@ footer{background:linear-gradient(120deg,var(--gd),var(--g));border-top:3px soli
 <main><div id="app" class="box">Sila tunggu sebentar…</div></main>
 <footer><b>Latihan Terancang, Kompetensi Berkembang</b><br>Institut Biosains, Universiti Putra Malaysia</footer>
 <script>
+// PENTING: SCRIPT_ID mesti ID deployment web app Apps Script yang AKTIF sekarang (bahagian antara /macros/s/ dan /exec).
 const SCRIPT_ID = "AKfycbyZwd581xnOCcen34LjVTYookZaF-dvwQofFd3H3odySH0aY4ir59cF-P6vRPs_02of";
 const API_URL = "https://script.google.com/macros/s/" + SCRIPT_ID + "/exec";
 const GAS_UPM_URL = API_URL;
@@ -159,26 +161,49 @@ function initSurvey() {
   fetch(API_URL + '?api=survey&t=' + encodeURIComponent(TOKEN_T)).then(r => r.json()).then(j => { if (!j.ok) throw new Error(j.error); showSurvey(j.data); }).catch(e => msg(e.message || e, true));
 }
 function showSurvey(s) {
-  SV = s; $('t').textContent = s.tajuk; if (s.tutup) return msg('Tinjauan ini telah ditutup.', true); if (s.sudah) return msg('Anda telah menjawab tinjauan ini. Terima kasih.');
+  SV = s; $('t').textContent = s.tajuk;
+  if (s.tutup) return msg('Tinjauan ini telah ditutup.', true);
+  if (s.sudah) return msg('Anda telah menjawab tinjauan ini. Terima kasih.');
   let h = s.huraian ? '<p class="note">' + esc(s.huraian) + '</p>' : '', sek = null, open = false;
   s.soalan.forEach(q => {
-if (q.seksyen !== sek) { if (open) h += ''; sek = q.seksyen; h += '' + (sek ? '' + esc(sek) + '' : ''); open = true; }
-const n = 'q_' + q.id, req = q.wajib ? ' *' : ''; h += '' + esc(q.teks) + req + '';
-if (q.jenis === 'skala') { let skHtml = ''; for (let k = 1; k <= 5; k++) skHtml += '' + k + ''; h += skHtml + '1 = ' + esc(q.l1 || 'Sangat tidak setuju') + '5 = ' + esc(q.l5 || 'Sangat setuju') + ''; }
-else if (q.jenis === 'yatidak') h += '' + ['Ya','Tidak'].map(v => ' ' + v + '').join('') + '';
-else if (q.jenis === 'pilih') h += '' + q.pilihan.map(v => ' ' + esc(v) + '').join('') + '';
-else if (q.jenis === 'pelbagai') h += '' + q.pilihan.map(v => ' ' + esc(v) + '').join('') + '';
-else h += '';
-h += '';
-});
-if (open) h += ''; $('app').innerHTML = h + 'Hantar';
+    if (q.seksyen !== sek) {
+      if (open) h += '</div>';
+      sek = q.seksyen;
+      h += '<div class="box sek">' + (sek ? '<h2>' + esc(sek) + '</h2>' : '');
+      open = true;
+    }
+    const n = 'q_' + q.id, req = q.wajib ? ' <i>*</i>' : '';
+    h += '<div class="q"><label class="t">' + esc(q.teks) + req + '</label>';
+    if (q.jenis === 'skala') {
+      let skHtml = '';
+      for (let k = 1; k <= 5; k++) skHtml += '<label><input type="radio" name="' + n + '" value="' + k + '"><span>' + k + '</span></label>';
+      h += '<div class="sk">' + skHtml + '</div><div class="lb"><span>1 = ' + esc(q.l1 || 'Sangat tidak setuju') + '</span><span>5 = ' + esc(q.l5 || 'Sangat setuju') + '</span></div>';
+    } else if (q.jenis === 'yatidak') {
+      h += '<div class="op">' + ['Ya', 'Tidak'].map(v => '<label><input type="radio" name="' + n + '" value="' + v + '"> ' + v + '</label>').join('') + '</div>';
+    } else if (q.jenis === 'pilih') {
+      h += '<div class="op">' + (q.pilihan || []).map(v => '<label><input type="radio" name="' + n + '" value="' + esc(v) + '"> ' + esc(v) + '</label>').join('') + '</div>';
+    } else if (q.jenis === 'pelbagai') {
+      h += '<div class="op">' + (q.pilihan || []).map(v => '<label><input type="checkbox" name="' + n + '" value="' + esc(v) + '"> ' + esc(v) + '</label>').join('') + '</div>';
+    } else {
+      h += '<textarea id="' + n + '"></textarea>';
+    }
+    h += '</div>';
+  });
+  if (open) h += '</div>';
+  $('app').innerHTML = h + '<div class="err" id="e"></div><button id="b" onclick="hantarSurvey()">Hantar</button>';
 }
 async function hantarSurvey() {
-const a = {}; let miss = null;
-SV.soalan.forEach(q => { const n = 'q_' + q.id; let v = q.jenis === 'teks' ? $(n).value.trim() : Array.from(document.querySelectorAll('input[name="' + n + '"]:checked')).map(e => e.value); if (q.jenis !== 'teks' && q.jenis !== 'pelbagai') v = v.at(0) || ''; if (q.wajib && (v === '' || !v.length) && !miss) miss = q.teks; a[q.id] = v; });
-if (miss) { $('e').textContent = 'Sila jawab: ' + miss; return; }
-const b = $('b'); b.disabled = true; b.textContent = 'Menghantar…'; $('e').textContent = '';
-try { await callApi({ action: 'submitJawapan', token: TOKEN_T, ans: a }); msg('Terima kasih. Jawapan maklum balas anda telah direkod.'); } catch (er) { b.disabled = false; b.textContent = 'Hantar'; $('e').textContent = er.message || er; }
+  const a = {}; let miss = null;
+  SV.soalan.forEach(q => {
+    const n = 'q_' + q.id;
+    let v = q.jenis === 'teks' ? $(n).value.trim() : Array.from(document.querySelectorAll('input[name="' + n + '"]:checked')).map(e => e.value);
+    if (q.jenis !== 'teks' && q.jenis !== 'pelbagai') v = v.at(0) || '';
+    if (q.wajib && (v === '' || !v.length) && !miss) miss = q.teks;
+    a[q.id] = v;
+  });
+  if (miss) { $('e').textContent = 'Sila jawab: ' + miss; return; }
+  const b = $('b'); b.disabled = true; b.textContent = 'Menghantar…'; $('e').textContent = '';
+  try { await callApi({ action: 'submitJawapan', token: TOKEN_T, ans: a }); msg('Terima kasih. Jawapan maklum balas anda telah direkod.'); } catch (er) { b.disabled = false; b.textContent = 'Hantar'; $('e').textContent = er.message || er; }
 }
 if (TOKEN_H) initHadir();
 else if (TOKEN_T) initSurvey();
