@@ -71,9 +71,6 @@ async function callApi(payload) {
   return json.data;
 }
 
-// ==========================================
-// MODUL 1: KEHADIRAN PESERTA (?h=...)
-// ==========================================
 let S = null, PK_AUTO = false;
 const P_JANTINA = ['Lelaki', 'Perempuan'];
 const P_UMUR = ['Bawah 18 tahun', '18 - 30 tahun', '31 - 59 tahun', '60 tahun ke atas'];
@@ -88,17 +85,21 @@ const P_POHON = [
   { g: 'Golongan khas', k: ['Guru', 'Bekerja Sendiri', 'Tidak Bekerja', 'NEET'] },
   { g: 'Lain-lain', k: ['Pelajar', 'Lain-lain'] }
 ];
-const KAT = [['STAF', 'Staf UPM'], ['LUAR', 'Peserta luar UPM'], ['PELAJAR', 'Pelajar']];
+const KAT = [
+  { v: 'STAF', l: 'Staf UPM' },
+  { v: 'LUAR', l: 'Peserta luar UPM' },
+  { v: 'PELAJAR', l: 'Pelajar' }
+];
 const IBS_LAB = [
-  ['Laboratori Vaksin dan Biomolekul (VacBio)', 'VacBio'],
-  ['Laboratori Kesihatan dan Terapeutik Haiwan Akuatik (AquaHealth)', 'AquaHealth'],
-  ['Laboratori Penyelidikan Kanser UPM-MAKNA (CANRES)', 'CANRES'],
-  ['Laboratori Penyelidikan Ubatan dan Produk Semulajadi (NaturMeds)', 'NaturMeds'],
-  ['Unit Mikroskopi (EM)', 'EM'],
-  ['Koleksi Kultur Mikrob Universiti Putra Malaysia (UPM-MCC)', 'UPM-MCC'],
-  ['Unit Perubatan Komparatif dan Teknologi (COMeT)', 'COMeT'],
-  ['Unit Biodiversiti (UBD)', 'UBD'],
-  ['Pejabat Direktorat', 'Pejabat Direktorat']
+  { n: 'Laboratori Vaksin dan Biomolekul (VacBio)', k: 'VacBio' },
+  { n: 'Laboratori Kesihatan dan Terapeutik Haiwan Akuatik (AquaHealth)', k: 'AquaHealth' },
+  { n: 'Laboratori Penyelidikan Kanser UPM-MAKNA (CANRES)', k: 'CANRES' },
+  { n: 'Laboratori Penyelidikan Ubatan dan Produk Semulajadi (NaturMeds)', k: 'NaturMeds' },
+  { n: 'Unit Mikroskopi (EM)', k: 'EM' },
+  { n: 'Koleksi Kultur Mikrob Universiti Putra Malaysia (UPM-MCC)', k: 'UPM-MCC' },
+  { n: 'Unit Perubatan Komparatif dan Teknologi (COMeT)', k: 'COMeT' },
+  { n: 'Unit Biodiversiti (UBD)', k: 'UBD' },
+  { n: 'Pejabat Direktorat', k: 'Pejabat Direktorat' }
 ];
 const IBS_RE = /institut\s+biosains|biosains|\bibs\b/i;
 const UPM_RE = /putra\s*malaysia|\bupm\b|institut\s+biosains/i;
@@ -125,20 +126,21 @@ function showHadir(s) {
     '<label>Nama (huruf besar) <i>*</i></label><input type="text" id="nama">' +
     '<label>Emel <i>*</i></label><input type="email" id="emel" placeholder="emel@organisasi.com">' +
     '<label>Kategori peserta <i>*</i></label><select id="kat" onchange="katTog()"><option value=""></option>' +
-    KAT.map(a => '<option value="' + a[0] + '">' + a[1] + '</option>').join('') + '</select>' +
+    KAT.map(a => '<option value="' + a.v + '">' + a.l + '</option>').join('') + '</select>' +
     '<div id="nsw"><label id="lns"></label><input type="text" id="noStaf" onblur="autoKat(this.value)"></div>' +
     '<label>Jawatan / status <i>*</i></label><input type="text" id="jawatan" oninput="upmSwitch()">' +
     '<div id="lainw"><label id="lainl"></label><input type="text" id="lain" list="ibsdl" oninput="lainUbah()">' +
     '<datalist id="ibsdl"><option value="Institut Biosains (IBS)"></option></datalist></div>' +
     '<div id="labw" style="display:none"><label>Laboratori / Unit / Bahagian <i>*</i></label><select id="lab"><option value=""></option>' +
-    IBS_LAB.map(a => '<option value="' + esc(a[0]) + '" data-k="' + esc(a[1]) + '">' + esc(a[0]) + '</option>').join('') + '</select></div>' +
+    IBS_LAB.map(a => '<option value="' + esc(a.n) + '" data-k="' + esc(a.k) + '">' + esc(a.n) + '</option>').join('') + '</select></div>' +
     '<div class="upm" id="upmn" style="display:none">Organisasi dikesan sebagai UPM. Kategori ditukar kepada <b>Staf UPM</b>.</div>' +
     '<div class="pen" id="penw" style="display:none"><h3>Penyelia anda</h3>' +
     '<div class="note">Diperlukan supaya penilaian keberkesanan latihan dapat dihantar kepada penyelia anda 3 bulan selepas latihan.</div>' +
     '<label>Nama penyelia (huruf besar) <i>*</i></label><input type="text" id="npen">' +
     '<label>Emel penyelia <i>*</i></label><input type="email" id="epen"></div>' +
     '<label>Catatan untuk urusetia (cth: keperluan makanan khas)</label><input type="text" id="catatan">';
-if (JENIS_H === 'HADIR' && s.bilHari > 1) {
+
+  if (JENIS_H === 'HADIR' && s.bilHari > 1) {
 h += 'Hari hadir Latihan ini ' + s.bilHari + ' hari. Tandakan hari yang anda hadir.' +
 (s.hariLabel || []).map((l, i) => ' ' + esc(l) + '').join('') + '';
 }
@@ -230,7 +232,8 @@ if (k === 'LUAR') { d.lab = ''; d.lainPTJ = txt; }
 else {
 const ibs = IBS_RE.test(txt), lv = ibs ? $('lab').value : '';
 if (ibs && !lv) { $('e').textContent = 'Sila pilih Laboratori / Unit / Bahagian.'; return; }
-d.lab = ''; d.lainPTJ = ibs ? txt + ' (' + $('lab').selectedOptions[0].dataset.k + ')' : txt;
+const selOpt = $('lab').selectedOptions[0];
+d.lab = ''; d.lainPTJ = ibs ? txt + ' (' + (selOpt ? selOpt.dataset.k : '') + ')' : txt;
 }
 if (k === 'STAF') {
 d.namaPen = $('npen').value; d.emelPen = $('epen').value;
@@ -254,9 +257,6 @@ msg('Terima kasih. ' + (JENIS_H === 'DAFTAR' ? 'Pendaftaran' : 'Kehadiran') + ' 
 b.disabled = false; b.textContent = 'Hantar'; $('e').textContent = er.message || er;
 }
 }
-// ==========================================
-// MODUL 2: MAKLUM BALAS / TINJAUAN (?t=...)
-// ==========================================
 let SV = null;
 function initSurvey() {
 $('t').textContent = 'Borang Tinjauan';
@@ -310,10 +310,6 @@ msg('Terima kasih. Jawapan maklum balas anda telah direkod.');
 b.disabled = false; b.textContent = 'Hantar'; $('e').textContent = er.message || er;
 }
 }
-// ==========================================
-// MULA APLIKASI MENGIKUT PAUTAN
-// ==========================================
 if (TOKEN_H) initHadir();
 else if (TOKEN_T) initSurvey();
 else { $('t').textContent = 'Portal Peserta IBS'; msg('Sila imbas kod QR program atau gunakan pautan rasmi kehadiran / maklum balas daripada urusetia.', true); }
-
