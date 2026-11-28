@@ -48,8 +48,9 @@ footer{background:linear-gradient(120deg,var(--gd),var(--g));border-top:3px soli
 <footer><b>Latihan Terancang, Kompetensi Berkembang</b><br>Institut Biosains, Universiti Putra Malaysia</footer>
 
 <script>
-const API_URL = "https://google.com";
-const GAS_UPM_URL = "https://google.com";
+const SCRIPT_ID = "AKfycbyZwd581xnOCcen34LjVTYookZaF-dvwQofFd3H3odySH0aY4ir59cF-P6vRPs_02of";
+const API_URL = "https://google.com" + SCRIPT_ID + "/exec";
+const GAS_UPM_URL = "https://google.com" + SCRIPT_ID + "/exec";
 
 const Q = new URLSearchParams(location.search);
 const TOKEN_H = Q.get('h');
@@ -147,6 +148,7 @@ function showHadir(s) {
     '<label>Nama penyelia (huruf besar) <i>*</i></label><input type="text" id="npen">' +
     '<label>Emel penyelia <i>*</i></label><input type="email" id="epen"></div>' +
     '<label>Catatan untuk urusetia (cth: keperluan makanan khas)</label><input type="text" id="catatan">';
+
 if (JENIS_H === 'HADIR' && s.bilHari > 1) {
 h += 'Hari hadir Latihan ini ' + s.bilHari + ' hari. Tandakan hari yang anda hadir.' +
 (s.hariLabel || []).map((l, i) => ' ' + esc(l) + '').join('') + '';
@@ -195,15 +197,15 @@ else if (k.value !== 'STAF') n.style.display = 'none';
 }
 function pk1Ubah() {
 PK_AUTO = false;
-const g = $('pk1').value, gg = P_POHON.filter(x => x.g === g);
+const g = $('pk1').value, gg = P_POHON.find(x => x.g === g);
 $('pk3n').textContent = '';
 if (gg && gg.s) { $('pk2').innerHTML = '' + opt(gg.s.map(x => x.n), ''); $('pk2w').style.display = ''; pkIsiDaun([]); }
 else { $('pk2').innerHTML = ''; $('pk2w').style.display = 'none'; pkIsiDaun(gg ? gg.k : []); }
 }
 function pk2Ubah() {
 PK_AUTO = false;
-const g = $('pk1').value, s = $('pk2').value, gg = P_POHON.filter(x => x.g === g);
-const ss = gg && gg.s ? gg.s.filter(x => x.n === s) : null;
+const g = $('pk1').value, s = $('pk2').value, gg = P_POHON.find(x => x.g === g);
+const ss = gg && gg.s ? gg.s.find(x => x.n === s) : null;
 pkIsiDaun(ss ? ss.k : []);
 }
 function pkIsiDaun(arr) {
@@ -323,4 +325,4 @@ b.disabled = false; b.textContent = 'Hantar'; $('e').textContent = er.message ||
 }
 if (TOKEN_H) initHadir();
 else if (TOKEN_T) initSurvey();
-else { $('t').textContent = 'Portal Peserta IBS'; msg('Sila imbas kod QR program atau gunakan pautan rasmi kehadiran / maklum balas daripada urusetia.', true); }
+else { $('t').textContent = 'Portal Peserta IBS'; msg('Sila imbas kod QR program atau gunakan pautan rasmi kehadiran / maklum balas daripada urusetia.', true); }  
