@@ -57,8 +57,10 @@ const JENIS_H = (Q.get('j') || 'hadir').toUpperCase() === 'DAFTAR' ? 'DAFTAR' : 
 const TOKEN_T = Q.get('t');
 
 const $ = id => document.getElementById(id);
-const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function msg(t, bad) { $('app').innerHTML = '<div class="msg"' + (bad ? ' style="background:#fdeceb;color:#b3261e"' : '') + '>' + esc(t) + '</div>'; }
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}));
+function msg(t, bad) {
+  $('app').innerHTML = '<div class="msg"' + (bad ? ' style="background:#fdeceb;color:#b3261e"' : '') + '>' + esc(t) + '</div>';
+}
 
 async function callApi(payload) {
   const res = await fetch(API_URL, {
@@ -141,7 +143,7 @@ function showHadir(s) {
     '<label>Catatan untuk urusetia (cth: keperluan makanan khas)</label><input type="text" id="catatan">';
 
   if (JENIS_H === 'HADIR' && s.bilHari > 1) {
-h += 'Hari hadir Latihan ini ' + s.bilHari + ' hari. Tandakan hari yang anda hadir.' +
+    h += 'Hari hadir Latihan ini ' + s.bilHari + ' hari. Tandakan hari yang anda hadir.' +
 (s.hariLabel || []).map((l, i) => ' ' + esc(l) + '').join('') + '';
 }
 if (JENIS_H === 'HADIR') {
