@@ -188,21 +188,21 @@ else if (k.value !== 'STAF') n.style.display = 'none';
 }
 function pk1Ubah() {
 PK_AUTO = false;
-const g = $('pk1').value, gg = P_POHON.filter(x => x.g === g)[0];
+const g = $('pk1').value, gg = P_POHON.find(x => x.g === g);
 $('pk3n').textContent = '';
 if (gg && gg.s) { $('pk2').innerHTML = '' + opt(gg.s.map(x => x.n), ''); $('pk2w').style.display = ''; pkIsiDaun([]); }
 else { $('pk2').innerHTML = ''; $('pk2w').style.display = 'none'; pkIsiDaun(gg ? gg.k : []); }
 }
 function pk2Ubah() {
 PK_AUTO = false;
-const g = $('pk1').value, s = $('pk2').value, gg = P_POHON.filter(x => x.g === g)[0];
-const ss = gg && gg.s ? gg.s.filter(x => x.n === s)[0] : null;
+const g = $('pk1').value, s = $('pk2').value, gg = P_POHON.find(x => x.g === g);
+const ss = gg && gg.s ? gg.s.find(x => x.n === s) : null;
 pkIsiDaun(ss ? ss.k : []);
 }
 function pkIsiDaun(arr) {
 const w = $('pk3w'), s = $('pk3');
 if (!arr.length) { s.innerHTML = ''; w.style.display = 'none'; return; }
-if (arr.length === 1) { s.innerHTML = opt(arr, arr[0]); w.style.display = 'none'; $('pk3n').textContent = 'Dikira sebagai: ' + arr[0]; return; }
+if (arr.length === 1) { s.innerHTML = opt(arr, arr.at(0)); w.style.display = 'none'; $('pk3n').textContent = 'Dikira sebagai: ' + arr.at(0); return; }
 $('pk3n').textContent = ''; s.innerHTML = '' + opt(arr, ''); w.style.display = '';
 }
 function pkSet(leaf) {
@@ -232,7 +232,7 @@ if (k === 'LUAR') { d.lab = ''; d.lainPTJ = txt; }
 else {
 const ibs = IBS_RE.test(txt), lv = ibs ? $('lab').value : '';
 if (ibs && !lv) { $('e').textContent = 'Sila pilih Laboratori / Unit / Bahagian.'; return; }
-const selOpt = $('lab').selectedOptions[0];
+const selOpt = $('lab').selectedOptions.item(0);
 d.lab = ''; d.lainPTJ = ibs ? txt + ' (' + (selOpt ? selOpt.dataset.k : '') + ')' : txt;
 }
 if (k === 'STAF') {
@@ -240,14 +240,14 @@ d.namaPen = $('npen').value; d.emelPen = $('epen').value;
 if (!d.namaPen.trim() || !d.emelPen.trim()) { $('e').textContent = 'Sila isi nama dan emel penyelia anda.'; return; }
 }
 if (JENIS_H === 'HADIR' && S.bilHari > 1) {
-const hh = [...document.querySelectorAll('.hk:checked')].map(e => +e.value);
+const hh = Array.from(document.querySelectorAll('.hk:checked')).map(e => +e.value);
 if (!hh.length) { $('e').textContent = 'Sila tandakan hari yang anda hadir.'; return; }
 d.hari = hh;
 }
 if (JENIS_H === 'HADIR') {
 const pk = (!$('pk1').value || ($('pk2w').style.display !== 'none' && !$('pk2').value)) ? '' : $('pk3').value;
 if (!pk || !$('pj').value || !$('pu').value) { $('e').textContent = 'Sila lengkapkan Kategori PSH, Jantina dan Umur.'; return; }
-Object.assign(d, { kategoriPSH: pk, jantina: $('pj').value, umur: $('pu').value, pendapatan: $('pd').value, khas: [...document.querySelectorAll('.pk:checked')].map(e => e.value) });
+Object.assign(d, { kategoriPSH: pk, jantina: $('pj').value, umur: $('pu').value, pendapatan: $('pd').value, khas: Array.from(document.querySelectorAll('.pk:checked')).map(e => e.value) });
 }
 const b = $('b'); b.disabled = true; b.textContent = 'Menghantar…';
 try {
@@ -276,8 +276,12 @@ if (q.seksyen !== sek) { if (open) h += ''; sek = q.seksyen; h += '' + (sek ? ''
 const n = 'q_' + q.id, req = q.wajib ? ' *' : '';
 h += '' + esc(q.teks) + req + '';
 if (q.jenis === 'skala') {
-h += '' + [1,2,3,4,5].map(k => '' + k + '').join('') + '' +
-'1 = ' + esc(q.l1 || 'Sangat tidak setuju') + '5 = ' + esc(q.l5 || 'Sangat setuju') + '';
+let skHtml = '';
+for (let k = 1; k <= 5; k++) {
+skHtml += '' + k + '';
+}
+skHtml += '';
+h += skHtml + '1 = ' + esc(q.l1 || 'Sangat tidak setuju') + '5 = ' + esc(q.l5 || 'Sangat setuju') + '';
 } else if (q.jenis === 'yatidak') {
 h += '' + ['Ya','Tidak'].map(v => ' ' + v + '').join('') + '';
 } else if (q.jenis === 'pilih') {
@@ -296,8 +300,8 @@ async function hantarSurvey() {
 const a = {}; let miss = null;
 SV.soalan.forEach(q => {
 const n = 'q_' + q.id;
-let v = q.jenis === 'teks' ? $(n).value.trim() : [...document.querySelectorAll('[name="' + n + '"]:checked')].map(e => e.value);
-if (q.jenis !== 'teks' && q.jenis !== 'pelbagai') v = v[0] || '';
+let v = q.jenis === 'teks' ? $(n).value.trim() : Array.from(document.querySelectorAll('[name="' + n + '"]:checked')).map(e => e.value);
+if (q.jenis !== 'teks' && q.jenis !== 'pelbagai') v = v.at(0) || '';
 if (q.wajib && (v === '' || !v.length) && !miss) miss = q.teks;
 a[q.id] = v;
 });
