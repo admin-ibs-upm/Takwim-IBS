@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Portal Peserta — Takwim Latihan IBS, UPM</title>
+<style>
+:root{--g:#1e5b4f;--gd:#143f36;--g2:#e6f1ee;--b:#d9dedc;--m:#6a7673;--r:#b3261e;--gold:#d4af37;--pad:14px}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,Segoe UI,Roboto,sans-serif;color:#1d2523;background:#f6f8f7;min-height:100vh;display:flex;flex-direction:column}
+.nav{background:#fff;border-bottom:2px solid var(--gold);padding:10px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.nav b{display:block;font-size:15px;color:var(--gd)}.nav small{display:block;color:var(--m);font-size:11.5px}
+header.sub{background:linear-gradient(135deg,var(--gd),var(--g));color:#fff;padding:14px 16px}
+header.sub h1{margin:0;font-size:18px}header.sub small{opacity:.85}
+main{max-width:680px;width:100%;margin:0 auto;padding:12px;flex:1}
+.box{background:#fff;border:1px solid var(--b);border-radius:10px;padding:14px var(--pad);margin-bottom:12px;overflow-wrap:anywhere}
+.box h2{margin:0 0 6px;font-size:15px;color:var(--g)}
+.box.sek{margin:12px calc(var(--pad) * -1) 0;border:0;border-top:1px solid var(--b);border-radius:0}
+label{display:block;font-size:13px;color:var(--m);margin:10px 0 2px}label i{color:var(--r)}
+input[type=text],input[type=email],textarea,select{display:block;width:100%;padding:10px;border:1px solid var(--b);border-radius:6px;font:inherit;font-size:16px;background:#fff}
+textarea{min-height:70px}
+button{background:linear-gradient(135deg,var(--gd),var(--g));color:#fff;border:0;border-radius:8px;padding:12px 22px;font:inherit;font-size:16px;font-weight:600;cursor:pointer;width:100%;margin-top:14px;min-height:46px}
+button:disabled{opacity:.5}
+.msg{padding:14px;border-radius:8px;background:var(--g2)}.err{color:var(--r);margin:8px 0;white-space:pre-wrap}
+.info{font-size:13.5px;color:var(--m)}.info b{color:#1d2523}
+.pen{background:#fbfcfb;border:1px solid var(--b);border-radius:8px;padding:2px 12px 12px;margin-top:14px}
+.pen h3{margin:10px 0 2px;font-size:14px;color:var(--g)}
+.note{font-size:12.5px;color:var(--m)}
+.staf{background:#fff4d6;border:1px solid #f0d58a;border-radius:8px;padding:8px 12px;margin-top:12px;font-size:13.5px}
+.staf a{color:var(--g);font-weight:700}
+.upm{background:#e6f1ee;border:1px solid #a9d0c6;border-radius:8px;padding:8px 12px;margin-top:10px;font-size:13.5px}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.ck{display:flex;gap:10px;align-items:center;color:#1d2523;font-size:14px;margin:0;padding:7px 0;cursor:pointer}
+.ck input{width:20px;height:20px;flex:none;margin:0}
+.q{padding:10px 0;border-top:1px solid #eef1ef}.q:first-of-type{border-top:0}.q label.t{display:block;color:#1d2523;font-size:15px;margin-bottom:6px}
+.sk{display:flex;gap:6px}.sk label{flex:1;text-align:center;border:1px solid var(--b);border-radius:8px;padding:8px 0;cursor:pointer;background:#fff;margin:0}
+.sk input{display:none}.sk input:checked+span{background:var(--g);color:#fff}.sk span{display:block;border-radius:6px;padding:6px 0}
+.lb{display:flex;justify-content:space-between;font-size:12px;color:var(--m);margin-top:3px}
+.op label{display:block;padding:5px 0;color:#1d2523;font-size:14.5px;margin:0}
+footer{background:linear-gradient(120deg,var(--gd),var(--g));border-top:3px solid var(--gold);color:#fff;padding:18px 16px;font-size:12.5px;margin-top:24px;text-align:center}
+</style>
+</head>
+<body>
+<div class="nav"><div><b>Takwim Latihan IBS</b><small>Institut Biosains, Universiti Putra Malaysia</small></div></div>
+<header class="sub"><h1 id="t">Memuatkan Borang…</h1><small id="st"></small></header>
+<main><div id="app" class="box">Sila tunggu sebentar…</div></main>
+<footer><b>Latihan Terancang, Kompetensi Berkembang</b><br>Institut Biosains, Universiti Putra Malaysia</footer>
+<script>
+const SCRIPT_ID = "AKfycbyZwd581xnOCcen34LjVTYookZaF-dvwQofFd3H3odySH0aY4ir59cF-P6vRPs_02of";
+const API_URL = "https://google.com" + SCRIPT_ID + "/exec";
+const GAS_UPM_URL = "https://google.com" + SCRIPT_ID + "/exec";
+const Q = new URLSearchParams(location.search);
+const TOKEN_H = Q.get('h');
+const JENIS_H = (Q.get('j') || 'hadir').toUpperCase() === 'DAFTAR' ? 'DAFTAR' : 'HADIR';
+const TOKEN_T = Q.get('t');
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const msg = (t, bad) => { $('app').innerHTML = '<div class="msg"' + (bad ? ' style="background:#fdeceb;color:#b3261e"' : '') + '>' + esc(t) + '</div>'; };
+async function callApi(payload) {
+  const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
+  const json = await res.json();
+  if (!json.ok) throw new Error(json.error || 'Ralat pelayan.');
+  return json.data;
+}
+let S = null, PK_AUTO = false, SV = null;
+const P_JANTINA = ['Lelaki', 'Perempuan'];
+const P_UMUR = ['Bawah 18 tahun', '18 - 30 tahun', '31 - 59 tahun', '60 tahun ke atas'];
+const P_KHAS = ['OKU', 'Orang Asli', 'Ibu/Ayah Tunggal', 'Kumpulan B40'];
+const P_PENDAPATAN = ['Kurang daripada RM4,850 sebulan', 'RM4,851 hingga RM10,970 sebulan', 'Lebih daripada RM10,971 sebulan', 'Tidak mahu nyatakan'];
+const P_POHON = [
+  { g: 'Penjawat Awam', s: [{ n: 'Staf UPM', k: ['Pengurusan Tertinggi (Penjawat Awam)', 'P&P', 'Pelaksana dan Sokongan'] }, { n: 'Bukan Staf UPM', k: ['Penjawat Awam Luar UPM'] }]},
+  { g: 'Orang Bekerja - Swasta', k: ['Pengurusan Tertinggi (Swasta)', 'Pengurus (Swasta)', 'Eksekutif (Swasta)', 'Bukan Eksekutif (Swasta)'] },
+  { g: 'Golongan khas', k: ['Guru', 'Bekerja Sendiri', 'Tidak Bekerja', 'NEET'] },
+  { g: 'Lain-lain', k: ['Pelajar', 'Lain-lain'] }
+];
+const KAT = [{ v: 'STAF', l: 'Staf UPM' }, { v: 'LUAR', l: 'Peserta luar UPM' }, { v: 'PELAJAR', l: 'Pelajar' }];
+const IBS_LAB = [
+  { n: 'Laboratori Vaksin dan Biomolekul (VacBio)', k: 'VacBio' }, { n: 'Laboratori Kesihatan dan Terapeutik Haiwan Akuatik (AquaHealth)', k: 'AquaHealth' },
+  { n: 'Laboratori Penyelidikan Kanser UPM-MAKNA (CANRES)', k: 'CANRES' }, { n: 'Laboratori Penyelidikan Ubatan dan Produk Semulajadi (NaturMeds)', k: 'NaturMeds' },
+  { n: 'Unit Mikroskopi (EM)', k: 'EM' }, { n: 'Koleksi Kultur Mikrob Universiti Putra Malaysia (UPM-MCC)', k: 'UPM-MCC' },
+  { n: 'Unit Perubatan Komparatif dan Teknologi (COMeT)', k: 'COMeT' }, { n: 'Unit Biodiversiti (UBD)', k: 'UBD' }, { n: 'Pejabat Direktorat', k: 'Pejabat Direktorat' }
+];
+const IBS_RE = /institut\s+biosains|biosains|\bibs\b/i, UPM_RE = /putra\s*malaysia|\bupm\b|institut\s+biosains/i, PELAJAR_RE = /pelajar|student|mahasiswa|siswazah|graduate/i;
+const adaUPM = (org, jawatan) => UPM_RE.test(String(org || '')) && !PELAJAR_RE.test(String(jawatan || ''));
+const katV = () => $('kat') ? $('kat').value : 'STAF';
+const opt = (a, v) => a.map(x => '<option' + (x === v ? ' selected' : '') + '>' + esc(x) + '</option>').join('');
+function initHadir() {
+  $('t').textContent = 'Kehadiran Latihan';
+  $('st').textContent = JENIS_H === 'DAFTAR' ? 'Pengesahan kehadiran (untuk tujuan logistik)' : 'Senarai kehadiran';
+  fetch(API_URL + '?api=hadir&h=' + encodeURIComponent(TOKEN_H) + '&j=' + encodeURIComponent(JENIS_H.toLowerCase()))
+    .then(r => r.json()).then(j => { if (!j.ok) throw new Error(j.error); showHadir(j.data); }).catch(e => msg(e.message || e, true));
+}
+function showHadir(s) {
+  S = s; if (s.tutup) return msg('Pendaftaran/kehadiran bagi latihan ini telah ditutup.', true);
+  const upmLoginLink = GAS_UPM_URL + '?h=' + encodeURIComponent(TOKEN_H) + '&j=' + JENIS_H.toLowerCase();
+  let h = '<div class="info"><b>' + esc(s.tajuk) + '</b><br>' + esc(s.tarikh) + (s.masa ? ' · ' + esc(s.masa) : '') + (s.tempat ? ' · ' + esc(s.tempat) : '') + '</div>' +
+    '<div class="staf">Staf IBS (auto-isi penyelia)? <a href="' + esc(upmLoginLink) + '">Klik untuk guna paparan Log Masuk UPM</a></div>' +
+    '<label>Nama (huruf besar) <i>*</i></label><input type="text" id="nama">' +
+    '<label>Emel <i>*</i></label><input type="email" id="emel" placeholder="emel@organisasi.com">' +
+    '<label>Kategori peserta <i>*</i></label><select id="kat" onchange="katTog()"><option value=""></option>' +
+    KAT.map(a => '<option value="' + a.v + '">' + a.l + '</option>').join('') + '</select>' +
+    '<div id="nsw"><label id="lns"></label><input type="text" id="noStaf" onblur="autoKat(this.value)"></div>' +
+    '<label>Jawatan / status <i>*</i></label><input type="text" id="jawatan" oninput="upmSwitch()">' +
+    '<div id="lainw"><label id="lainl"></label><input type="text" id="lain" list="ibsdl" oninput="lainUbah()">' +
+    '<datalist id="ibsdl"><option value="Institut Biosains (IBS)"></option></datalist></div>' +
+    '<div id="labw" style="display:none"><label>Laboratori / Unit / Bahagian <i>*</i></label><select id="lab"><option value=""></option>' +
+    IBS_LAB.map(a => '<option value="' + esc(a.n) + '" data-k="' + esc(a.k) + '">' + esc(a.n) + '</option>').join('') + '</select></div>' +
+    '<div class="upm" id="upmn" style="display:none">Organisasi dikesan sebagai UPM. Kategori ditukar kepada <b>Staf UPM</b>.</div>' +
+    '<div class="pen" id="penw" style="display:none"><h3>Penyelia anda</h3><div class="note">Diperlukan untuk penilaian keberkesanan 3 bulan selepas latihan.</div>' +
+    '<label>Nama penyelia (huruf besar) <i>*</i></label><input type="text" id="npen"><label>Emel penyelia <i>*</i></label><input type="email" id="epen"></div>' +
+    '<label>Catatan untuk urusetia</label><input type="text" id="catatan">';
+  if (JENIS_H === 'HADIR' && s.bilHari > 1) h += '<div class="pen"><h3>Hari hadir <i>*</i></h3>' + (s.hariLabel || []).map((l, i) => '<label class="ck"><input type="checkbox" class="hk" value="' + (i + 1) + '"> ' + esc(l) + '</label>').join('') + '</div>';
+  if (JENIS_H === 'HADIR') {
+    h += '<div class="pen"><h3>Maklumat peserta untuk Laporan PSH</h3><label>Kategori PSH <i>*</i></label><select id="pk1" onchange="pk1Ubah()"><option value=""></option>' + opt(P_POHON.map(x => x.g), '') + '</select>' +
+      '<div id="pk2w" style="display:none"><label>Jenis penjawat awam <i>*</i></label><select id="pk2" onchange="pk2Ubah()"></select></div>' +
+      '<div id="pk3w" style="display:none"><label>Sub-kategori <i>*</i></label><select id="pk3"></select></div><div class="note" id="pk3n"></div>' +
+      '<label>Jantina <i>*</i></label><select id="pj"><option value=""></option>' + opt(P_JANTINA, '') + '</select>' +
+      '<label>Umur <i>*</i></label><select id="pu"><option value=""></option>' + opt(P_UMUR, '') + '</select>' +
+      '<label>Golongan khas</label>' + P_KHAS.map(k => '<label class="ck"><input type="checkbox" class="pk" value="' + esc(k) + '"> ' + esc(k) + '</label>').join('') +
+      '<label>Pendapatan isi rumah sebulan</label><select id="pd"><option value=""></option>' + opt(P_PENDAPATAN, '') + '</select></div>';
+  }
+  h += '<div class="hp"><input type="text" id="laman" tabindex="-1"></div><div class="err" id="e"></div><button id="b" onclick="hantarHadir()">Hantar</button>';
+  $('app').innerHTML = h; katTog();
+}
+function katTog() {
+  const k = katV(), sp = k === 'STAF', pj = k === 'PELAJAR', lr = k === 'LUAR';
+  $('nsw').style.display = (sp || pj) ? '' : 'none'; $('lns').innerHTML = sp ? 'No. Staf <i>*</i>' : 'No. Staf / Matrik / ID (jika ada)';
+  $('lainw').style.display = k ? '' : 'none'; $('lainl').innerHTML = (lr ? 'Organisasi' : 'Fakulti / Laboratori / Pejabat / Bahagian') + ' <i>*</i>';
+  $('labw').style.display = ((sp || pj) && IBS_RE.test($('lain').value)) ? '' : 'none'; $('penw').style.display = sp ? '' : 'none';
+  if (JENIS_H === 'HADIR' && $('pk1')) {
+    if (PK_AUTO) { $('pk1').value = ''; pk1Ubah(); PK_AUTO = false; }
+    if (!$('pk1').value) {
+      if (k === 'PELAJAR') { pkSet('Pelajar'); PK_AUTO = true; }
+      else if (k === 'STAF') { $('pk1').value = 'Penjawat Awam'; pk1Ubah(); $('pk2').value = 'Staf UPM'; pk2Ubah(); PK_AUTO = true; }
+    }
+  }
+}
+function lainUbah() { const k = katV(); $('labw').style.display = ((k === 'STAF' || k === 'PELAJAR') && IBS_RE.test($('lain').value)) ? '' : 'none'; upmSwitch(); }
+function upmSwitch() { const k = $('kat'), n = $('upmn'); if (k.value === 'LUAR' && adaUPM($('lain').value, $('jawatan').value)) { k.value = 'STAF'; katTog(); n.style.display = ''; } else if (k.value !== 'STAF') n.style.display = 'none'; }
+function pk1Ubah() { PK_AUTO = false; const g = $('pk1').value, gg = P_POHON.find(x => x.g === g); $('pk3n').textContent = ''; if (gg && gg.s) { $('pk2').innerHTML = '<option value=""></option>' + opt(gg.s.map(x => x.n), ''); $('pk2w').style.display = ''; pkIsiDaun([]); } else { $('pk2').innerHTML = ''; $('pk2w').style.display = 'none'; pkIsiDaun(gg ? gg.k : []); } }
+function pk2Ubah() { PK_AUTO = false; const g = $('pk1').value, s = $('pk2').value, gg = P_POHON.find(x => x.g === g); const ss = gg && gg.s ? gg.s.find(x => x.n === s) : null; pkIsiDaun(ss ? ss.k : []); }
+function pkIsiDaun(arr) { const w = $('pk3w'), s = $('pk3'); if (!arr.length) { s.innerHTML = ''; w.style.display = 'none'; return; } if (arr.length === 1) { s.innerHTML = opt(arr, arr.at(0)); w.style.display = 'none'; $('pk3n').textContent = 'Dikira sebagai: ' + arr.at(0); return; } $('pk3n').textContent = ''; s.innerHTML = '<option value=""></option>' + opt(arr, ''); w.style.display = ''; }
+function pkSet(leaf) { for (const g of P_POHON) { if (g.s) { for (const s of g.s) if (s.k.indexOf(leaf) > -1) { $('pk1').value = g.g; pk1Ubah(); $('pk2').value = s.n; pk2Ubah(); $('pk3').value = leaf; return; } } else if (g.k.indexOf(leaf) > -1) { $('pk1').value = g.g; pk1Ubah(); $('pk3').value = leaf; return; } } }
+function autoKat(no) { if (!$('pk1') || ($('pk1').value && !PK_AUTO)) return; const n = String(no || '').toUpperCase().replace(/\s+/g, ''); if (/^(GS|ES)-?\d+/.test(n)) { pkSet('Pelajar'); PK_AUTO = true; } else if (/^A-?\d+/.test(n)) { pkSet('P&P'); PK_AUTO = true; } else if (/^(NA|KA|K)-?\d+/.test(n)) { pkSet('Pelaksana dan Sokongan'); PK_AUTO = true; } }
+async function hantarHadir() {
+  $('e').textContent = ''; const k = katV(); if (!k) { $('e').textContent = 'Sila pilih Kategori peserta.'; return; }
+  const txt = $('lain').value.trim(); if (!txt) { $('e').textContent = 'Sila isi Organisasi / Fakulti / Jabatan.'; return; }
+  const d = { nama: $('nama').value, emel: $('emel').value, jawatan: $('jawatan').value, catatan: $('catatan').value, kategoriPeserta: k, bukanStaf: k !== 'STAF', noStaf: k === 'LUAR' ? '' : $('noStaf').value, laman: $('laman').value };
+  if (k === 'LUAR') { d.lab = ''; d.lainPTJ = txt; } else { const ibs = IBS_RE.test(txt), lv = ibs ? $('lab').value : ''; if (ibs && !lv) { $('e').textContent = 'Sila pilih Laboratori / Unit / Bahagian.'; return; } const selOpt = $('lab').selectedOptions.item(0); d.lab = ''; d.lainPTJ = ibs ? txt + ' (' + (selOpt ? selOpt.dataset.k : '') + ')' : txt; }
+  if (k === 'STAF') { d.namaPen = $('npen').value; d.emelPen = $('epen').value; if (!d.namaPen.trim() || !d.emelPen.trim()) { $('e').textContent = 'Sila isi nama dan emel penyelia anda.'; return; } }
+  if (JENIS_H === 'HADIR' && S.bilHari > 1) { const hh = Array.from(document.querySelectorAll('.hk:checked')).map(e => +e.value); if (!hh.length) { $('e').textContent = 'Sila tandakan hari yang anda hadir.'; return; } d.hari = hh; }
+  if (JENIS_H === 'HADIR') { const pk = (!$('pk1').value || ($('pk2w').style.display !== 'none' && !$('pk2').value)) ? '' : $('pk3').value; if (!pk || !$('pj').value || !$('pu').value) { $('e').textContent = 'Sila lengkapkan Kategori PSH, Jantina dan Umur.'; return; } Object.assign(d, { kategoriPSH: pk, jantina: $('pj').value, umur: $('pu').value, pendapatan: $('pd').value, khas: Array.from(document.querySelectorAll('.pk:checked')).map(e => e.value) }); }
+  const b = $('b'); b.disabled = true; b.textContent = 'Menghantar…';
+  try { await callApi({ action: 'submitHadir', token: TOKEN_H, jenis: JENIS_H, data: d }); msg('Terima kasih. ' + (JENIS_H === 'DAFTAR' ? 'Pendaftaran' : 'Kehadiran') + ' anda telah direkod. Salinan pengesahan dihantar ke emel anda.'); } catch (er) { b.disabled = false; b.textContent = 'Hantar'; $('e').textContent = er.message || er; }
+}
+function initSurvey() {
+  $('t').textContent = 'Borang Tinjauan';
+  fetch(API_URL + '?api=survey&t=' + encodeURIComponent(TOKEN_T)).then(r => r.json()).then(j => { if (!j.ok) throw new Error(j.error); showSurvey(j.data); }).catch(e => msg(e.message || e, true));
+}
+function showSurvey(s) {
+  SV = s; $('t').textContent = s.tajuk; if (s.tutup) return msg('Tinjauan ini telah ditutup.', true); if (s.sudah) return msg('Anda telah menjawab tinjauan ini. Terima kasih.');
+  let h = s.huraian ? '<p class="note">' + esc(s.huraian) + '</p>' : '', sek = null, open = false;
+  s.soalan.forEach(q => {
+if (q.seksyen !== sek) { if (open) h += ''; sek = q.seksyen; h += '' + (sek ? '' + esc(sek) + '' : ''); open = true; }
+const n = 'q_' + q.id, req = q.wajib ? ' *' : ''; h += '' + esc(q.teks) + req + '';
+if (q.jenis === 'skala') { let skHtml = ''; for (let k = 1; k <= 5; k++) skHtml += '' + k + ''; h += skHtml + '1 = ' + esc(q.l1 || 'Sangat tidak setuju') + '5 = ' + esc(q.l5 || 'Sangat setuju') + ''; }
+else if (q.jenis === 'yatidak') h += '' + ['Ya','Tidak'].map(v => ' ' + v + '').join('') + '';
+else if (q.jenis === 'pilih') h += '' + q.pilihan.map(v => ' ' + esc(v) + '').join('') + '';
+else if (q.jenis === 'pelbagai') h += '' + q.pilihan.map(v => ' ' + esc(v) + '').join('') + '';
+else h += '';
+h += '';
+});
+if (open) h += ''; $('app').innerHTML = h + 'Hantar';
+}
+async function hantarSurvey() {
+const a = {}; let miss = null;
+SV.soalan.forEach(q => { const n = 'q_' + q.id; let v = q.jenis === 'teks' ? $(n).value.trim() : Array.from(document.querySelectorAll('input[name="' + n + '"]:checked')).map(e => e.value); if (q.jenis !== 'teks' && q.jenis !== 'pelbagai') v = v.at(0) || ''; if (q.wajib && (v === '' || !v.length) && !miss) miss = q.teks; a[q.id] = v; });
+if (miss) { $('e').textContent = 'Sila jawab: ' + miss; return; }
+const b = $('b'); b.disabled = true; b.textContent = 'Menghantar…'; $('e').textContent = '';
+try { await callApi({ action: 'submitJawapan', token: TOKEN_T, ans: a }); msg('Terima kasih. Jawapan maklum balas anda telah direkod.'); } catch (er) { b.disabled = false; b.textContent = 'Hantar'; $('e').textContent = er.message || er; }
+}
+if (TOKEN_H) initHadir();
+else if (TOKEN_T) initSurvey();
+else { $('t').textContent = 'Portal Peserta IBS'; msg('Sila imbas kod QR program atau gunakan pautan rasmi kehadiran / maklum balas daripada urusetia.', true); }
