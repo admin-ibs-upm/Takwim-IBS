@@ -85,7 +85,6 @@ const IBS_RE = /institut\s+biosains|biosains|\bibs\b/i, UPM_RE = /putra\s*malays
 const adaUPM = (org, jawatan) => UPM_RE.test(String(org || '')) && !PELAJAR_RE.test(String(jawatan || ''));
 const katV = () => $('kat') ? $('kat').value : 'STAF';
 const opt = (a, v) => a.map(x => '<option' + (x === v ? ' selected' : '') + '>' + esc(x) + '</option>').join('');
-
 function initHadir() {
   $('t').textContent = 'Kehadiran Latihan';
   $('st').textContent = JENIS_H === 'DAFTAR' ? 'Pengesahan kehadiran (untuk tujuan logistik)' : 'Senarai kehadiran';
@@ -163,7 +162,6 @@ function showSurvey(s) {
   SV = s; $('t').textContent = s.tajuk; if (s.tutup) return msg('Tinjauan ini telah ditutup.', true); if (s.sudah) return msg('Anda telah menjawab tinjauan ini. Terima kasih.');
   let h = s.huraian ? '<p class="note">' + esc(s.huraian) + '</p>' : '', sek = null, open = false;
   s.soalan.forEach(q => {
-
 if (q.seksyen !== sek) { if (open) h += ''; sek = q.seksyen; h += '' + (sek ? '' + esc(sek) + '' : ''); open = true; }
 const n = 'q_' + q.id, req = q.wajib ? ' *' : ''; h += '' + esc(q.teks) + req + '';
 if (q.jenis === 'skala') { let skHtml = ''; for (let k = 1; k <= 5; k++) skHtml += '' + k + ''; h += skHtml + '1 = ' + esc(q.l1 || 'Sangat tidak setuju') + '5 = ' + esc(q.l5 || 'Sangat setuju') + ''; }
@@ -184,4 +182,4 @@ try { await callApi({ action: 'submitJawapan', token: TOKEN_T, ans: a }); msg('T
 }
 if (TOKEN_H) initHadir();
 else if (TOKEN_T) initSurvey();
-else { $('t').textContent = 'Portal Peserta IBS'; msg('Sila imbas kod QR program atau gunakan pautan rasmi kehadiran / maklum balas daripada urusetia.', true); }    
+else { $('t').textContent = 'Portal Peserta IBS'; msg('Sila imbas kod QR program atau gunakan pautan rasmi kehadiran / maklum balas daripada urusetia.', true); }
