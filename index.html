@@ -53,9 +53,13 @@ const SCRIPT_ID = "AKfycbyZwd581xnOCcen34LjVTYookZaF-dvwQofFd3H3odySH0aY4ir59cF-
 const API_URL = "https://script.google.com/macros/s/" + SCRIPT_ID + "/exec";
 const GAS_UPM_URL = API_URL;
 const Q = new URLSearchParams(location.search);
-const TOKEN_H = Q.get('h');
-const JENIS_H = (Q.get('j') || 'hadir').toUpperCase() === 'DAFTAR' ? 'DAFTAR' : 'HADIR';
-const TOKEN_T = Q.get('t');
+// Sokong DUA format pautan: laluan (/hadir/ID, /daftar/ID, /maklumbalas/ID) dan parameter lama (?h=ID&j=hadir, ?t=ID)
+const PATH = location.pathname.split('/').filter(Boolean);
+const SEG = (PATH[0] || '').toLowerCase();
+const ID_PATH = PATH[1] ? decodeURIComponent(PATH[1]) : null;
+const TOKEN_H = Q.get('h') || ((SEG === 'hadir' || SEG === 'daftar') ? ID_PATH : null);
+const JENIS_H = (SEG === 'daftar') ? 'DAFTAR' : (SEG === 'hadir') ? 'HADIR' : ((Q.get('j') || 'hadir').toUpperCase() === 'DAFTAR' ? 'DAFTAR' : 'HADIR');
+const TOKEN_T = Q.get('t') || ((SEG === 'maklumbalas' || SEG === 'tinjauan') ? ID_PATH : null);
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const msg = (t, bad) => { $('app').innerHTML = '<div class="msg"' + (bad ? ' style="background:#fdeceb;color:#b3261e"' : '') + '>' + esc(t) + '</div>'; };
