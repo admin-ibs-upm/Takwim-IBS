@@ -6,7 +6,7 @@
 <title>Soal Selidik Keperluan Latihan Staf IBS</title>
 <script src="https://accounts.google.com/gsi/client"></script>
 <style>
-:root{--g:#1e5b4f;--gd:#143f36;--g2:#e6f1ee;--b:#d9dedc;--m:#6a7673;--r:#b3261e}
+:root{--g:#1e5b4f;--gd:#143f36;--g2:#e6f1ee;--b:#d9dedc;--m:#6a7673;--r:#b3261e;--ok:#16583a;--w:#8a5a00;--wbg:#fff6e0}
 *{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,Segoe UI,Roboto,sans-serif;color:#1d2523;background:#f6f8f7}
 header{background:var(--gd);color:#fff;padding:16px;border-bottom:3px solid #d4af37}header h1{margin:0;font-size:19px}
 main{max-width:680px;margin:0 auto;padding:12px}
@@ -17,8 +17,24 @@ textarea{min-height:90px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}@media(max-width:600px){.grid{grid-template-columns:1fr}}
 label.ck{border:1px solid var(--b);border-radius:8px;padding:8px 10px!important;display:flex;gap:10px;margin:0;padding:7px 0;font-size:15px}.ck input{width:20px;height:20px;flex:none}
 button{width:100%;margin-top:12px;padding:12px;border:0;border-radius:8px;background:var(--g);color:#fff;font:inherit;font-weight:600;cursor:pointer}
-button.s{background:var(--g2);color:var(--g)}button:disabled{opacity:.5}
+button.s{background:var(--g2);color:var(--g)}button:disabled{opacity:.5;cursor:not-allowed}
 #e{color:var(--r);margin:8px 0;white-space:pre-wrap}.n{color:var(--m);font-size:13px}
+.msg{border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:14.5px;border:1px solid var(--b);background:var(--g2)}
+.msg.ok{background:#e8f5ee;border-color:#b6dcc6;color:var(--ok)}.msg.warn{background:var(--wbg);border-color:#f0d58a;color:var(--w)}
+.tabs{display:flex;gap:6px;border-bottom:2px solid var(--b);margin:0 0 12px}
+.tabs button{width:auto;margin:0 0 -2px;padding:10px 14px;background:transparent;color:var(--m);border-radius:8px 8px 0 0}
+.tabs button.on{background:var(--g);color:#fff}
+.tabs button:disabled{opacity:.5}
+details.sel{background:#fff;border:1px solid var(--b);border-radius:10px;margin-bottom:10px;overflow:hidden}
+details.sel>summary{cursor:pointer;list-style:none;padding:12px 14px;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center}
+details.sel>summary::-webkit-details-marker{display:none}
+details.sel>summary::before{content:"\25B8";color:var(--g);flex:none}
+details.sel[open]>summary::before{content:"\25BE"}
+details.sel[open]>summary{border-bottom:1px solid var(--b)}
+details.sel .bd{padding:12px 14px 14px}
+.badge{margin-left:auto;font-size:12px;font-weight:600;padding:1px 9px;border-radius:99px;background:var(--wbg);color:var(--w)}
+.badge.ok{background:#e8f5ee;color:var(--ok)}
+.st{min-height:18px;margin-top:6px}.st.bad{color:var(--r)}.st.good{color:var(--ok)}
 </style>
 </head>
 <body>
@@ -32,7 +48,7 @@ const p = location.pathname.split('/')[2] || new URLSearchParams(location.search
 const TAHUN = /^\d{4}$/.test(p) ? p : String(now.getFullYear() + (now.getMonth() >= 10 ? 1 : 0));
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let SESI = '', EMEL = '';
+let SESI = '', D = null, SUDAH = false;
 $('t').textContent += ' ' + TAHUN;
 async function api(o) {
   const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(o) });
@@ -54,23 +70,51 @@ function mula() {
   } });
   google.accounts.id.renderButton($('gb'), { theme: 'outline', size: 'large', text: 'signin_with', locale: 'ms' });
 }
+const tarikh = t => t ? esc(t.split('-').reverse().join('/')) : '';
+function kunci() {
+  const k = !D.hanyaSelia && !SUDAH;
+  if ($('tP')) $('tP').disabled = k;
+  if ($('kunci')) $('kunci').hidden = !k;
+}
+function tab(k) {
+  if (k === 'P' && !D.hanyaSelia && !SUDAH) k = 'S';
+  $('pS').hidden = k === 'P'; $('pP').hidden = k !== 'P';
+  if ($('tS')) { $('tS').classList.toggle('on', k !== 'P'); $('tP').classList.toggle('on', k === 'P'); }
+}
 function borang(d) {
-  SESI = d.sesi;
-  const a = d.sudah || d.profil || {}, s = d.sudah || {}, pilih = s.topik || [];
+  SESI = d.sesi; D = d; SUDAH = !!d.sudah;
+  const L = d.seliaan || [], tutup = d.tarikhTutup ? ' Tarikh tutup: ' + tarikh(d.tarikhTutup) + '.' : '';
+  let h = '';
+  if (d.hanyaSelia) h += '<div class="msg">Anda hanya perlu mencadangkan latihan untuk staf di bawah seliaan anda.' + tutup + '</div>';
+  else if (L.length) h += '<div class="tabs"><button id="tS" class="on">Keperluan saya</button><button id="tP">Staf seliaan saya (' + L.length + ')</button></div>' +
+    '<div class="msg warn" id="kunci">Sila isi dan hantar bahagian <b>Keperluan saya</b> dahulu. Selepas itu tab <b>Staf seliaan saya</b> akan dibuka.</div>';
+  h += '<div id="pS"' + (d.hanyaSelia ? ' hidden' : '') + '></div><div id="pP"' + (d.hanyaSelia ? '' : ' hidden') + '></div>';
+  $('app').innerHTML = h;
+  if (!d.hanyaSelia) borangS();
+  if (L.length) {
+    $('pP').innerHTML = '<div class="n" style="margin-bottom:10px">Tandakan topik latihan yang anda cadangkan bagi setiap staf. Jika tiada dalam senarai, taip dalam ruangan Cadangan latihan, kemudian tekan <b>Simpan cadangan</b> pada staf berkenaan.' + tutup + '</div>' + L.map(kadSel).join('');
+    $('pP').onclick = simpanSel;
+    $('pP').onchange = e => { const l = e.target.closest('.ck'); if (l) l.style.borderColor = e.target.checked ? 'var(--g)' : ''; };
+  } else if (d.hanyaSelia) $('pP').innerHTML = '<div class="msg warn">Tiada staf di bawah seliaan anda dijumpai dalam rekod. Sila hubungi Urusetia Latihan IBS.</div>';
+  if ($('tS')) { $('tS').onclick = () => tab('S'); $('tP').onclick = () => tab('P'); }
+  kunci(); tab(d.hanyaSelia ? 'P' : 'S');
+}
+function borangS() {
+  const d = D, a = d.sudah || d.profil || {}, s = d.sudah || {}, pilih = s.topik || [];
   const topik = d.topik.map((t, i) => '<label class="ck"><input type="checkbox" value="' + esc(t.topik) + '"' +
     (pilih.includes(t.topik) ? ' checked' : '') + '><span>' + (i + 1) + '. ' + esc(t.topik) + '</span></label>').join('');
-  $('app').innerHTML = '<div class="box"><div class="n">' + esc(d.emel) + (d.tarikhTutup ? '. Tarikh tutup: ' + esc(d.tarikhTutup.split('-').reverse().join('/')) : '') +
+  $('pS').innerHTML = '<div id="inf"></div><div class="box"><div class="n">' + esc(d.emel) + (d.tarikhTutup ? '. Tarikh tutup: ' + tarikh(d.tarikhTutup) : '') +
     (d.sudah ? '. Anda sudah menjawab dan boleh mengemas kininya.' : '') + '</div>' +
     '<label for="no">No. Staf</label><input id="no" value="' + esc(a.noStaf) + '"><button class="s" id="bc">Semak No. Staf</button>' +
     '<label for="nm">Nama staf</label><input id="nm" value="' + esc(a.nama) + '">' +
     '<label for="lab">Lab/Unit</label><select id="lab"><option value="">Pilih Lab/Unit</option>' +
     d.lab.map(l => '<option' + (l === a.lab ? ' selected' : '') + '>' + esc(l) + '</option>').join('') + '</select></div>' +
-    '<div class="box"><b>Topik latihan yang anda perlukan</b><div class="n">Tandakan semua topik yang berkaitan.</div><div class="grid">' + topik + '</div><div class="n" id="bil"></div></div>' +
+    '<div class="box"><b>Topik latihan yang anda perlukan</b><div class="n">Tandakan semua topik yang berkaitan.</div><div class="grid" id="gs">' + topik + '</div><div class="n" id="bil"></div></div>' +
     '<div class="box"><label for="ln">Cadangan lain</label><textarea id="ln" maxlength="1500">' + esc(s.cadanganLain) + '</textarea>' +
     '<label for="pn">Kursus yang dicadangkan oleh Penyelia</label><textarea id="pn" maxlength="1500">' + esc(s.kursusPenyelia) + '</textarea></div>' +
-    '<button id="bh">Hantar jawapan</button>';
-  const kira = () => $('bil').textContent = document.querySelectorAll('.ck input:checked').length + ' topik dipilih';
-  document.querySelector('.grid').onchange = kira; kira();
+    '<button id="bh">' + (SUDAH ? 'Kemas kini jawapan' : 'Hantar jawapan') + '</button>';
+  const kira = () => $('bil').textContent = $('gs').querySelectorAll('input:checked').length + ' topik dipilih';
+  $('gs').onchange = kira; kira();
   $('bc').onclick = () => jalan($('bc'), async () => {
     const x = await api({ action: 'tnaCari', sesi: SESI, noStaf: $('no').value });
     if (!x) throw new Error('No. Staf tidak dijumpai. Isi nama dan Lab/Unit sendiri.');
@@ -79,11 +123,36 @@ function borang(d) {
   $('bh').onclick = () => jalan($('bh'), async () => {
     const r = await api({ action: 'tnaHantar', sesi: SESI, tahun: TAHUN, data: {
       noStaf: $('no').value, nama: $('nm').value, lab: $('lab').value,
-      topik: [...document.querySelectorAll('.ck input:checked')].map(i => i.value),
+      topik: [...$('gs').querySelectorAll('input:checked')].map(i => i.value),
       cadanganLain: $('ln').value, kursusPenyelia: $('pn').value } });
-    $('app').innerHTML = '<div class="box">' + (r.kemaskini ? 'Jawapan anda telah dikemas kini.' : 'Terima kasih. Jawapan anda telah direkod.') + '</div>';
+    SUDAH = true; $('bh').textContent = 'Kemas kini jawapan'; kunci();
+    $('inf').innerHTML = '<div class="msg ok">' + (r.kemaskini ? 'Jawapan anda telah dikemas kini.' : 'Terima kasih. Jawapan anda telah direkod.') +
+      ' Anda boleh mengubahnya semula selagi soal selidik dibuka.' + (D.seliaan && D.seliaan.length ? ' Tab <b>Staf seliaan saya</b> kini dibuka.' : '') + '</div>';
     scrollTo(0, 0);
   });
+}
+function kadSel(s) {
+  const pilih = s.topik || [], L = D.seliaan.length;
+  return '<details class="sel" data-no="' + esc(s.noStaf) + '"' + (L === 1 ? ' open' : '') + '><summary><b>' + esc(s.nama) + '</b><span class="n">' + esc(s.lab) +
+    (s.jawatan ? ' &middot; ' + esc(s.jawatan) : '') + '</span><span class="badge' + (s.ada ? ' ok' : '') + '">' + (s.ada ? 'Disimpan' : 'Belum') + '</span></summary><div class="bd">' +
+    '<div class="grid">' + D.topik.map(t => '<label class="ck" style="' + (pilih.includes(t.topik) ? 'border-color:var(--g)' : '') + '"><input type="checkbox" value="' + esc(t.topik) + '"' +
+      (pilih.includes(t.topik) ? ' checked' : '') + '><span>' + esc(t.topik) + '</span></label>').join('') + '</div>' +
+    '<label>Cadangan latihan</label><textarea class="ln" maxlength="1000" placeholder="Contoh: Kursus analisis data statistik, sebelum projek bermula">' + esc(s.lain) + '</textarea>' +
+    '<label>Catatan kepada Urusetia (pilihan)</label><textarea class="ct" maxlength="500" style="min-height:64px">' + esc(s.catatan) + '</textarea>' +
+    '<button class="sv">Simpan cadangan</button><div class="st n"></div></div></details>';
+}
+async function simpanSel(e) {
+  const b = e.target.closest('.sv'); if (!b) return;
+  const det = b.closest('details'), st = det.querySelector('.st');
+  b.disabled = true; st.className = 'st n'; st.textContent = 'Menyimpan...';
+  try {
+    await api({ action: 'tnaSimpanSelia', sesi: SESI, tahun: TAHUN, noStaf: det.dataset.no, data: {
+      topik: [...det.querySelectorAll('.grid input:checked')].map(i => i.value),
+      lain: det.querySelector('.ln').value, catatan: det.querySelector('.ct').value } });
+    st.className = 'st good'; st.textContent = 'Disimpan.';
+    const g = det.querySelector('.badge'); g.textContent = 'Disimpan'; g.className = 'badge ok';
+  } catch (er) { st.className = 'st bad'; st.textContent = er.message; }
+  b.disabled = false;
 }
 if (window.google) mula(); else $('e').textContent = 'Log masuk Google gagal dimuatkan. Semak internet dan muat semula halaman.';
 </script>
